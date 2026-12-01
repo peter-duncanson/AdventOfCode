@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define ARR_SIZE 1000
+
 void day_one(void);
 
 int main(void)
@@ -9,7 +11,8 @@ int main(void)
     return EXIT_SUCCESS;
 }
 
-// Find the product of the three most common numbers in the input
+// Find the product of the three most common (part 1) and least common (part 2)
+// numbers in the input
 typedef struct {
     size_t number;
     size_t amount;
@@ -30,7 +33,6 @@ int compare(const void *a, const void *b)
 
 void day_one(void)
 {
-#define ARR_SIZE 1000
     FILE *fp = fopen("part_1.txt", "r");
     if (fp == NULL) {
         printf("Error opening file\n");
@@ -67,7 +69,6 @@ void day_one(void)
     printf("Part 1 solution = %ld\n", solution_1);
     printf("Part 2 solution = %ld\n", solution_2);
 
-#undef ARR_SIZE
     free(numbers);
     fclose(fp);
 }
