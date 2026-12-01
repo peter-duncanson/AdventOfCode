@@ -1,8 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define PART_ONE_ARR_SIZE 1000
-
 void part_1(void);
 
 int main(void)
@@ -32,13 +30,14 @@ int compare(const void *a, const void *b)
 
 void part_1(void)
 {
+#define ARR_SIZE 1000
     FILE *fp = fopen("part_1.txt", "r");
     if (fp == NULL) {
         printf("Error opening file\n");
         exit(EXIT_FAILURE);
     }
     
-    Number *numbers = calloc(PART_ONE_ARR_SIZE, sizeof(Number));
+    Number *numbers = calloc(ARR_SIZE, sizeof(Number));
     char buffer[5];
     size_t solution = 1;
     size_t n;
@@ -49,13 +48,13 @@ void part_1(void)
         numbers[n].amount++;
     }
 
-    qsort(numbers, PART_ONE_ARR_SIZE, sizeof(Number), &compare);
+    qsort(numbers, ARR_SIZE, sizeof(Number), &compare);
     // The last 3 elememts of numbers array now hold the most common numbers 
-    for (size_t i = PART_ONE_ARR_SIZE - 3; i < PART_ONE_ARR_SIZE; i++) {
+    for (size_t i = ARR_SIZE - 3; i < ARR_SIZE; i++) {
         solution *= numbers[i].number;
     }
     printf("Solution = %ld\n", solution);
-
+#undef ARR_SIZE
     free(numbers);
     fclose(fp);
 }
