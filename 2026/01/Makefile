@@ -1,16 +1,16 @@
 SRC = main.c
 CC = gcc
-CFLAGS = -Wall -g 
+CFLAGS = -Wall -Wextra -g
 
-all: day_one
+all: day_one.elf
 
-day_one: $(SRC)
+day_one.elf: $(SRC)
 	$(CC) $^ $(CFLAGS) -o $@
 
-run: day_one
+run: day_one.elf
 	./$^
 
 clean:
-	rm -f day_one
+	rm -f day_one.elf
 
 .PHONY: all run clean
