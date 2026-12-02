@@ -82,7 +82,7 @@ void part_two(void)
 
     for (int i = VIOLET; i >= RED; i--) {
         max_distance += ((count[i] - 1) * 6);
-    }
+    } 
 
     printf("Part 2: %ld\n", max_distance);
 }
