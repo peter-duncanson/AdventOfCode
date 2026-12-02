@@ -1,39 +1,38 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void part_one(void);
-void part_two(void);
-
-enum color_positions {
+typedef enum {
     RED,
     ORANGE,
     YELLOW,
     GREEN,
     BLUE,
     VIOLET
-};
+} Waypoint;
+
+void part_one(const char *input_file, Waypoint start_location);
+void part_two(void);
 
 size_t count[6] = { 0 };
 
 int main(void)
 {
-    part_one();
+    part_one("day_2.txt", RED);
     part_two();
     return EXIT_SUCCESS;
 }
 
-void part_one(void)
+void part_one(const char *input_file, Waypoint start_location)
 {
-    FILE *fp = fopen("day_2.txt", "r");
+    FILE *fp = fopen(input_file, "r");
     if (fp == NULL) exit(EXIT_FAILURE);
 
     int next_position;
-    int position_idx = RED;
+    int position_idx = start_location;
     int next_position_idx;
     int dx;
     size_t total_distance = 0;
 
-        
     while ((next_position = fgetc(fp)) != '\n') {
         switch (next_position) {
             case 'r':
@@ -74,23 +73,16 @@ void part_one(void)
         total_distance += dx;
     }
     printf("Part 1: %ld\n", total_distance);
-
     fclose(fp);
 }
 
 void part_two(void)
 {
-    FILE *fp = fopen("day_2.txt", "r");
-    if (fp == NULL) exit(EXIT_FAILURE);
-    int c = fgetc(fp);
-    fclose(fp);
-    // TODO
-    size_t max_distance = 0;
-    for (int i = RED; i <= VIOLET; i++) {
-        if ((count[i] != 0) && (i != VIOLET)) {
-            max_distance += (count[i] * 6);
-            max_distance += 5;
-        } else continue;
+    size_t max_distance = 31;
+
+    for (int i = VIOLET; i >= RED; i--) {
+        max_distance += ((count[i] - 1) * 6);
     }
+
     printf("Part 2: %ld\n", max_distance);
 }
