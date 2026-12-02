@@ -13,7 +13,7 @@ typedef enum {
 void part_one(const char *input_file, Waypoint start_location);
 void part_two(void);
 
-size_t count[6] = { 0 };
+int count[6] = { 0 };
 
 int main(void)
 {
@@ -31,7 +31,7 @@ void part_one(const char *input_file, Waypoint start_location)
     int position_idx = start_location;
     int next_position_idx;
     int dx;
-    size_t total_distance = 0;
+    int total_distance = 0;
 
     while ((next_position = fgetc(fp)) != '\n') {
         switch (next_position) {
@@ -72,17 +72,20 @@ void part_one(const char *input_file, Waypoint start_location)
         position_idx = next_position_idx;
         total_distance += dx;
     }
-    printf("Part 1: %ld\n", total_distance);
+    printf("Part 1: %d\n", total_distance);
     fclose(fp);
 }
 
 void part_two(void)
 {
-    size_t max_distance = 31;
+    // initialize as the amount from stepping backwards through the
+    // waypoints once, assuming we have all of them
+    // missing waypoints will be compensated for by subtracting 6 when
+    // count[i] = 0
+    int max_distance = 31;
 
     for (int i = VIOLET; i >= RED; i--) {
         max_distance += ((count[i] - 1) * 6);
     } 
-
-    printf("Part 2: %ld\n", max_distance);
+    printf("Part 2: %d\n", max_distance);
 }
