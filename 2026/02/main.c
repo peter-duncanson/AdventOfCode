@@ -13,9 +13,12 @@ enum color_positions {
     VIOLET
 };
 
+size_t count[6] = { 0 };
+
 int main(void)
 {
     part_one();
+    part_two();
     return EXIT_SUCCESS;
 }
 
@@ -30,7 +33,6 @@ void part_one(void)
     int dx;
     size_t total_distance = 0;
 
-    size_t count[6] = { 0 };
         
     while ((next_position = fgetc(fp)) != '\n') {
         switch (next_position) {
@@ -71,24 +73,24 @@ void part_one(void)
         position_idx = next_position_idx;
         total_distance += dx;
     }
-    printf("%ld\n", total_distance);
+    printf("Part 1: %ld\n", total_distance);
 
-    for (size_t i = RED; i <= VIOLET; i++) {
-        printf("i = %ld count = %ld\n", i, count[i]);
-    }
     fclose(fp);
 }
 
-// void part_two(void)
-// {
-//     FILE *fp = fopen("day_2.txt", "r");
-//     if (fp == NULL) exit(EXIT_FAILURE);
-//
-//     size_t count[6] = { 0 };
-//     int c;
-//
-//     while ((c = fgetc(fp)) != '\n') {
-//
-//     }
-//
-// }
+void part_two(void)
+{
+    FILE *fp = fopen("day_2.txt", "r");
+    if (fp == NULL) exit(EXIT_FAILURE);
+    int c = fgetc(fp);
+    fclose(fp);
+    // TODO
+    size_t max_distance = 0;
+    for (int i = RED; i <= VIOLET; i++) {
+        if ((count[i] != 0) && (i != VIOLET)) {
+            max_distance += (count[i] * 6);
+            max_distance += 5;
+        } else continue;
+    }
+    printf("Part 2: %ld\n", max_distance);
+}
