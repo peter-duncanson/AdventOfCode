@@ -29,19 +29,30 @@ typedef struct {
 
 typedef void (*OpArray)(size_t *, size_t, size_t);
 
-static void _append(size_t *value, size_t a, size_t b);
-static void _mult(size_t *value, size_t a, size_t b);
-static void _div(size_t *value, size_t a, size_t b);
-static void _repl(size_t *value, size_t a, size_t b);
-static void _oct(size_t *value, size_t a, size_t b);
-static void _del(size_t *value, size_t a, size_t b);
+void _append(size_t *value, size_t a, size_t b);
+void _mult(size_t *value, size_t a, size_t b);
+void _div(size_t *value, size_t a, size_t b);
+void _repl(size_t *value, size_t a, size_t b);
+void _oct(size_t *value, size_t a, size_t b);
+void _del(size_t *value, size_t a, size_t b);
 
-Button *get_buttons(const char *puzzle_input);
+Button *get_buttons(const char *puzzle_input, size_t *op_count);
 void free_button_array(Button *button_array);
+void free_permutations(size_t **permutations, size_t op_count);
 
-size_t **get_permutes(Button *button_array, size_t k);
-static void _get_permutes_rec();
-static size_t factorial(size_t n);
+size_t **get_permutes(size_t n, size_t k, size_t *num_permutes);
+void _get_permutes_rec(
+        size_t *nums,
+        size_t n, 
+        size_t k,
+        size_t depth,
+        size_t *current,
+        size_t **permutations,
+        size_t *idx
+        );
+size_t _pow(size_t n, size_t k);
+void _swap(size_t *a, size_t *b);
+void part_one(size_t **permutations, Button *button_array, size_t op_count, size_t k, size_t *value);
 
 
 #endif

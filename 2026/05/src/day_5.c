@@ -9,8 +9,28 @@ OpArray ops[NUM_OPS] = {
     &_del
 };
 
+void part_one(size_t **permutations, Button *button_array, size_t num_permutes, size_t k, size_t *value)
+{
+    size_t unique[1000] = { 0 };
+    // iterate through the array of permutations
+    for (size_t i = 0; i < num_permutes; i++) {
+
+        size_t temp_value = 0;
+        // iterate through the current permutation
+        for (size_t j = 0; j < k; j++) {
+            Button *current_button = button_array + (permutations[i][j]);
+            current_button->op(&temp_value, current_button->n1, current_button->n2);
+        }
+        if (temp_value && !unique[temp_value]) {
+            unique[temp_value] = 1;
+            printf("%zu\n", temp_value);
+            *value += temp_value;
+        }
+    }
+}
+
 // append the value a to the current value.
-static void _append(size_t *value, size_t a, size_t b)
+void _append(size_t *value, size_t a, size_t b)
 {
     if (*value == 0) {
         *value = a;
@@ -22,14 +42,14 @@ static void _append(size_t *value, size_t a, size_t b)
 
 // Multiply the current value by a.
 // b is ignored.
-static void _mult(size_t *value, size_t a, size_t b)
+void _mult(size_t *value, size_t a, size_t b)
 {
     *value *= a;
 }
 
 // integer divide the current value by a.
 // b is ignored.
-static void _div(size_t *value, size_t a, size_t b)
+void _div(size_t *value, size_t a, size_t b)
 {
     b = 0;
     if (a == 0) {
@@ -40,22 +60,21 @@ static void _div(size_t *value, size_t a, size_t b)
 }
 
 // replace all instances of a in value with b.
-static void _repl(size_t *value, size_t a, size_t b)
+void _repl(size_t *value, size_t a, size_t b)
 {
     char buffer[80] = { 0 };
     snprintf(buffer, 80, "%zu", *value);
-    char *p = buffer;
-    while (p != NULL) {
-        if (*p == (char)(a + 48)) {
-            *p = b + 48;
-        }
+    for (char *p = buffer; *p != '\0'; p++) {
+        if (*p == (char)(a + '0')) {
+            *p = (char)(b + '0');
     }
+}
     *value = strtoul(buffer, NULL, 10);
 }
 
 // convert value to its base 8 representation
 // a and ba are ignored
-static void _oct(size_t *value, size_t a, size_t b)
+void _oct(size_t *value, size_t a, size_t b)
 {
     char buffer[80] = { 0 };
     snprintf(buffer, 80, "%lo", *value);
@@ -64,7 +83,7 @@ static void _oct(size_t *value, size_t a, size_t b)
 
 // delete the last number, press backspace
 // a and b are ignored.
-static void _del(size_t *value, size_t a, size_t b)
+void _del(size_t *value, size_t a, size_t b)
 {
     *value /= 10;
 }
@@ -86,7 +105,7 @@ Button *get_buttons(const char *puzzle_input, size_t *op_count)
     // and count the number op operations for the button arrays
     while ((c = fgetc(fp)) != EOF) {
         if (c == '[') {
-            op_count++;
+            *op_count += 1;
         }
         count_chars++;
     } rewind(fp);
@@ -95,7 +114,7 @@ Button *get_buttons(const char *puzzle_input, size_t *op_count)
     // Will always have extra room.
     // set the first character in the buffer as a space in order to have
     // a space before each operation.
-    char buffer[count_chars];
+    char buffer[count_chars + 2];
     *buffer = ' ';
     char *p = buffer + 1;
     
@@ -111,7 +130,7 @@ Button *get_buttons(const char *puzzle_input, size_t *op_count)
     // set p back to the beginning of the char buffer
     p = buffer;
 
-    // printf("%s\n", buffer);
+    printf("%s\n", buffer);
 
     Button *button_array = malloc(sizeof(Button) * (*op_count));
     if (button_array == NULL) {
@@ -169,7 +188,7 @@ Button *get_buttons(const char *puzzle_input, size_t *op_count)
         // if p points to a char represetnation
         // of a digit, the op can be either append 
         // or it can be repl.
-        if (*p >= '0' || *p <= '9') {
+        if (*p >= '0' && *p <= '9') {
             // check the next char after, if it is a space,
             // that means the op is append
             // if the next char is -, then the op is repl
@@ -192,44 +211,119 @@ Button *get_buttons(const char *puzzle_input, size_t *op_count)
     }
 
     // // debug print
-    // for (size_t i = 0; i < op_count; i++) {
-    //     printf("Button %zu @ %p:\nType: %d\nn1: %zu\nn2: %zu\nop: %p\n-----------------\n",
-    //             i,
-    //             &button_array[i],
-    //             button_array[i].t,
-    //             button_array[i].n1,
-    //             button_array[i].n2,
-    //             button_array[i].op);
-    // }
+    for (size_t i = 0; i < *op_count; i++) {
+        printf("Button %zu @ %p:\nType: %d\nn1: %zu\nn2: %zu\nop: %p\n-----------------\n",
+                i,
+                &button_array[i],
+                button_array[i].t,
+                button_array[i].n1,
+                button_array[i].n2,
+                button_array[i].op);
+    }
 
     return button_array;
 }
 
 void free_button_array(Button *button_array)
 {
-    puts("button array free.");
     free(button_array);
+    puts("button array free");
 }
 
+void free_permutations(size_t **permutations, size_t op_count)
+{
+    for (size_t i = 0; i < op_count; i++) {
+        free(permutations[i]);
+    }
+    free(permutations);
+    puts("permutations free");
+}
 
 // takes a Button * array and returns all permutations
 // of length k as a size_t ** array. 
 // nPk = n! / (n - k)!
-size_t **get_permutes(Button *button_array, size_t n, size_t k)
+size_t **get_permutes(size_t n, size_t k, size_t *num_permutes)
 {
-    size_t num_permutes = factorial(n) / factorial(n - k);
+    *num_permutes = _pow(n, k);
 
+    // this array will hold a set of values from 0, 1, ... , n
+    // to represent each Button object in the button array.
+    size_t *nums = malloc(sizeof(size_t) * n);
+    if (nums == NULL) {
+        perror("failed allocatiing nums in get_permutes()");
+        exit(EXIT_FAILURE);
+    }
+    for (size_t i = 0; i < n; i++) {
+        nums[i] = i;
+    }
 
+    size_t **permutations = malloc(sizeof(size_t *) * (*num_permutes));
+    if (permutations == NULL) {
+        perror("allocating permutations failed in get_permutes()");
+        exit(EXIT_FAILURE);
+    }
+
+    // get a permutation for each index of permutations
+    for (size_t i = 0; i < *num_permutes; i++) {
+        permutations[i] = malloc(sizeof(size_t) * k);
+        if (permutations[i] == NULL) {
+            perror("allocating element of permutations failed in get_permutes");
+            for (size_t j = 0; j < i; j++) {
+                free(permutations[j]);
+            }
+            free(permutations);
+            exit(EXIT_FAILURE);
+        }
+    }
+
+    size_t *current = malloc(sizeof(size_t) * k);
+
+    size_t idx = 0;
+    _get_permutes_rec(nums, n, k, 0, current, permutations, &idx);
+
+    for (size_t i = 0; i < *num_permutes; i++) {
+        for (size_t j = 0; j < k; j++) {
+            printf("%zu ", permutations[i][j]);
+        }
+        puts("");
+    }
+    free(nums);
+    return permutations;
 }
+
 
 // recursive dfs permutation finder
-static void _get_permutes_rec()
+void _get_permutes_rec(
+        size_t *nums,
+        size_t n,
+        size_t k,
+        size_t depth,
+        size_t *current,
+        size_t **permutations,
+        size_t *idx
+        )
 {
+    if (depth == k) {
+        for (size_t i = 0; i < k; i++) {
+            permutations[*idx][i] = current[i];
+        }
+        (*idx)++;
+        return;
+    }
 
+    for (size_t i = 0; i < n; i++) {
+        current[depth] = nums[i];
+        _get_permutes_rec(nums, n, k, depth + 1, current, permutations, idx);
+    }
 }
 
-static size_t factorial(size_t n)
+size_t _pow(size_t n, size_t k)
 {
-    if (n <= 1) return n;
-    return n * factorial(n - 1);
+    size_t result = 1;
+    while (k) {
+        result *= n;
+        k--;
+    }
+    return result;
 }
+
