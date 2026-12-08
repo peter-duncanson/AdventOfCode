@@ -29,6 +29,7 @@ void part_one(size_t **permutations, Button *button_array, size_t num_permutes, 
     }
 }
 
+
 // append the value a to the current value.
 void _append(size_t *value, size_t a, size_t b)
 {
@@ -277,6 +278,10 @@ size_t **get_permutes(size_t n, size_t k, size_t *num_permutes)
     }
 
     size_t *current = malloc(sizeof(size_t) * k);
+    if (current == NULL) {
+        perror("current failed to allocate in get_permutes()");
+        exit(EXIT_FAILURE);
+    }
 
     size_t idx = 0;
     _get_permutes_rec(nums, n, k, 0, current, permutations, &idx);
@@ -288,6 +293,7 @@ size_t **get_permutes(size_t n, size_t k, size_t *num_permutes)
         puts("");
     }
     free(nums);
+    free(current);
     return permutations;
 }
 
