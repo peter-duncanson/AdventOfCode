@@ -9,7 +9,9 @@
 typedef struct node {
     size_t value;
     size_t num_nbrs;
+    size_t alive_nbrs;
     size_t nbrs[4];
+    bool alive;
 } Node;
 
 static size_t line_count = 0;
@@ -97,7 +99,6 @@ static size_t find_largest_num(size_t **lines)
             }
         }
     }
-    
     return largest_num;
 }
 
@@ -110,5 +111,34 @@ static void print_input(size_t **lines)
         puts("");
     }
 }
+
+static void print_lights(Node *lights, size_t num_lights)
+{
+    for (size_t i = 0; i <= num_lights; i++) {
+        printf("-- Light %zu --\nAlive: %d\nNumNbrs: %zu\nAliveNbrs: %zu\nNbrs: ",
+                lights[i].value,
+                lights[i].alive,
+                lights[i].num_nbrs,
+                lights[i].alive_nbrs);
+        if (lights[i].num_nbrs == 0) {
+            puts("None");
+        } else {
+            for (size_t k = 0; k < lights[i].num_nbrs; k++) {
+                printf("%zu ", lights[i].nbrs[k]);
+            } puts("");
+        }
+    }
+}
+
+// call on a node when killing it, so that its neighbors
+// get their count updated.
+static void update_nbrs(Node *lights, size_t light)
+{
+    for (size_t n = 0; n < lights[light].num_nbrs; n++) {
+        size_t neighbor = lights[light].nbrs[n];
+        lights[neighbor].alive_nbrs--;
+    }
+}
+
 
 #endif // DAY_6_H
