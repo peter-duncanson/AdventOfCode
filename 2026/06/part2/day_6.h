@@ -17,6 +17,12 @@ typedef struct light_node {
     bool placed;
 } Light;
 
+typedef struct point {
+    int id;
+    int i;
+    int j;
+} Point;
+
 static size_t line_count = 0;
 
 static size_t count_nums(const char *buffer, char c)
@@ -175,13 +181,13 @@ static size_t get_side_length(Light *lights, size_t max_lights)
 
 static size_t **create_grid(size_t side_length)
 {
-    size_t **light_grid = (size_t **)calloc(sizeof(size_t *), side_length);
+    size_t **light_grid = (size_t **)calloc(side_length, sizeof(size_t *));
     if (light_grid == NULL) {
         perror("light_grid allocation failed.");
         return NULL;
     }
     for (size_t i = 0; i < side_length; i++) {
-        light_grid[i] = (size_t *)calloc(sizeof(size_t), side_length);
+        light_grid[i] = (size_t *)calloc(side_length, sizeof(size_t));
         if (light_grid[i] == NULL) {
             for (size_t j = 0; j < i; j++) {
                 free(light_grid[j]);

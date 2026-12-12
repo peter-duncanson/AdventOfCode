@@ -3,8 +3,8 @@
 
 int main(void)
 {
-    // const char *input_file = "day6.txt";
-    const char *input_file = "test.txt";
+    const char *input_file = "day6.txt";
+    // const char *input_file = "test.txt";
 
     size_t **lines = parse_input(input_file);
     size_t max_lights = find_largest_num(lines);
@@ -93,154 +93,97 @@ int main(void)
     }
     
     // try each rotation
-    int test_i = 0;
-    int test_j = 0;
+    // apply_transform modified the test variables according to the
+    // parameter t
+    // we need to run apply_transform on the coordinates of points 1, 2, 3
+    // for each possible transform parameter t { 0 .. 7 }
+    // then we plug them into check_orientation to find out of this rotation is correct
 
-    int i1 = light[1].i;
-    int i2 = light[2].i;
-    int i3 = light[3].i;
-    int j1 = light[1].j;
-    int j2 = light[2].j;
-    int j3 = light[3].j;
-
-    for (int i = 0; i < 7; i++) {
-        apply_transform()
+    // allocate an array for the results of the rotations to live
+    int correct_transform = -1;
+    const int num_rots = 8;
+    const int num_pts = 3;
+    Point **points = malloc(sizeof(Point *) * num_rots);
+    if (points == NULL) {
+        perror("Failed allocating points");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i < num_rots; i++) {
+        points[i] = malloc(sizeof(Point) * num_pts);
+        if (points[i] == NULL) {
+            for (int j = 0; j < i; j++) {
+                free(points[j]);
+                free(points);
+                perror("Failed allocating points array member");
+                exit(EXIT_FAILURE);
+            }
+        }
     }
 
+    Point *correct_points = malloc(sizeof(Point) * num_pts);
+    correct_points[0].id = 1;
+    correct_points[0].i = 47;
+    correct_points[0].j = 30;
+    correct_points[1].id = 2;
+    correct_points[1].i = 29;
+    correct_points[1].j = 59;
+    correct_points[2].id = 3;
+    correct_points[2].i = 56;
+    correct_points[2].j = 35;
 
+    // populate the array with the results
+    for (int k = 0; k < 8; k++) {
+        for (int n = 1; n <= 3; n++) {
+            int test_i = 0;
+            int test_j = 0;
+            apply_transform(lights[n].i, lights[n].j, k, side_length - 1, &test_i, &test_j);
+            points[k][n - 1].id = lights[n].id;
+            points[k][n - 1].i = test_i;
+            points[k][n - 1].j = test_j;
+        }
+        for (int n = 0; n < 3; n++) {
+
+        }
+    }
+    int shift_i = 0;
+    int shift_j = 0;
+
+    for (int k = 0; k < num_rots; k++) {
+        int cand_shift_i = correct_points[0].i - points[k][0].i;
+        int cand_shift_j = correct_points[0].j - points[k][0].j;
+        bool all_match = true;
+
+        for (int n = 1; n < num_pts; n++) {
+            int shifted_i = points[k][n].i + cand_shift_i;
+            int shifted_j = points[k][n].j + cand_shift_j;
+
+            if (shifted_i != correct_points[n].i || shifted_j != correct_points[n].j) {
+                all_match = false;
+                break;
+            }
+        }
+
+        if (all_match) {
+            correct_transform = k;
+            shift_i = cand_shift_i;
+            shift_j = cand_shift_j;
+            break;
+        }
+    }
+
+    if (correct_transform != -1) {
+        int rot_2026_i = 0;
+        int rot_2026_j = 0;
+        apply_transform(lights[2026].i, lights[2026].j, correct_transform,
+                        (int)side_length - 1, &rot_2026_i, &rot_2026_j);
+
+        int final_2026_i = rot_2026_i + shift_i;
+        int final_2026_j = rot_2026_j + shift_j;
+        printf("2026: (%d, %d)\n", final_2026_i, final_2026_j);
+    }
+    
     queue_free(q);
     free_grid(light_grid, side_length);
     free_input_array(lines);
     return EXIT_SUCCESS;
 }
-
-
-
-
-
-
-    // size_t next = 0;
-    // size_t side_len = 1;
-    // bool visited[max_lights];
-    // visited[start] = true;
-    // while (lights[next].num_nbrs != 2) {
-    //     for (size_t i = 0; i < lights[start].num_nbrs; i++) {
-    //         size_t candidate = lights[start].nbrs[i];
-    //         // printf("candidate: %zu\n", candidate);
-    //         if (lights[candidate].num_nbrs <= 3 && !visited[candidate]) {
-    //             // printf("visited %zu\n", candidate);
-    //             visited[candidate] = true;
-    //             start = candidate;
-    //             next = start;
-    //             side_len++;
-    //             break;
-    //         }
-    //     }
-    // }
-    // printf("side_len = %zu\n", side_len);
-    //
-    // for (size_t i = 0; i < side_length; i++) {
-    //     for (size_t j = 0; j < side_length; j++) {
-    //         printf("%4zu ", light_grid[i][j]);
-    //     } puts("");
-    // }
-    // puts("");
-    // for (size_t i = 0; i < side_length; i++) {
-    //     for (size_t j = 0; j < side_length; j++) {
-    //         printf("%4zu ", light_grid[j][i]);
-    //     } puts("");
-    // }
-    //
-    // puts("");
-    // for (ssize_t i = side_length - 1; i >= 0; i--) {
-    //     for (ssize_t j = side_length - 1; j >= 0; j--) {
-    //         printf("%4zu ", light_grid[j][i]);
-    //     } puts("");
-    // }
-    // puts("");
-    // for (ssize_t i = side_length - 1; i >= 0; i--) {
-    //     for (ssize_t j = side_length - 1; j >= 0; j--) {
-    //         printf("%4zu ", light_grid[i][j]);
-    //     } puts("");
-    // }
-    // puts("");
-    //
-    // for (ssize_t i = side_length - 1; i >= 0; i--) {
-    //     for (ssize_t j = 0; j < side_length; j++) {
-    //         printf("%4zu ", light_grid[i][j]);
-    //     } puts("");
-    // }
-    // puts("");
-    // for (ssize_t i = side_length - 1; i >= 0; i--) {
-    //     for (ssize_t j = 0; j < side_length; j++) {
-    //         printf("%4zu ", light_grid[j][i]);
-    //     } puts("");
-    // }
-    // puts("");
-    // for (ssize_t i = 0; i < side_length; i++) {
-    //     for (ssize_t j = side_length - 1; j >= 0; j--) {
-    //         printf("%4zu ", light_grid[i][j]);
-    //     } puts("");
-    // }
-    // puts("");
-    // for (ssize_t i = 0; i < side_length; i++) {
-    //     for (ssize_t j = side_length - 1; j >= 0; j--) {
-    //         printf("%4zu ", light_grid[j][i]);
-    //     } puts("");
-    // }
-    // puts("");
-    // int i1 = lights[1].i;
-    // int i2 = lights[2].i;
-    // int i3 = lights[3].i;
-    // int j1 = lights[1].j;
-    // int j2 = lights[2].j;
-    // int j3 = lights[3].j;
-
-    // int i1 = lights[1].i;
-    // int i2 = lights[2].i;
-    // int i3 = lights[3].i;
-    // int j1 = side_length - lights[1].j;
-    // int j2 = side_length - lights[2].j;
-    // int j3 = side_length - lights[3].j;
-    
-    // int i1 = lights[1].j;
-    // int i2 = lights[2].j;
-    // int i3 = lights[3].j;
-    // int j1 = lights[1].i;
-    // int j2 = lights[2].i;
-    // int j3 = lights[3].i;
-
-    // int i1 = lights[1].j;
-    // int i2 = lights[2].j;
-    // int i3 = lights[3].j;
-    // int j1 = side_length - lights[1].i;
-    // int j2 = side_length - lights[2].i;
-    // int j3 = side_length - lights[3].i;
-
-    // int i1 = side_length - lights[1].i;
-    // int i2 = side_length - lights[2].i;
-    // int i3 = side_length - lights[3].i;
-    // int j1 = lights[1].j;
-    // int j2 = lights[2].j;
-    // int j3 = lights[3].j;
-    
-    // int i1 = side_length - lights[1].i;
-    // int i2 = side_length - lights[2].i;
-    // int i3 = side_length - lights[3].i;
-    // int j1 = side_length - lights[1].j;
-    // int j2 = side_length - lights[2].j;
-    // int j3 = side_length - lights[3].j;
-
-    // int i1 = side_length - lights[1].j;
-    // int i2 = side_length - lights[2].j;
-    // int i3 = side_length - lights[3].j;
-    // int j1 = lights[1].i;
-    // int j2 = lights[2].i;
-    // int j3 = lights[3].i;
-
-    // int i1 = side_length - lights[1].j;
-    // int i2 = side_length - lights[2].j;
-    // int i3 = side_length - lights[3].j;
-    // int j1 = side_length - lights[1].i;
-    // int j2 = side_length - lights[2].i;
-    // int j3 = side_length - lights[3].i;
