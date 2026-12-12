@@ -11,7 +11,7 @@ int main(void)
     Light lights[max_lights + 1];
 
     init_lights_array(lights, max_lights);
-    set_lights_array(lights, lines, max_lights);
+    set_lights_array(lights, lines, line_count);
 
     size_t side_length = get_side_length(lights, max_lights);
     size_t **light_grid = create_grid(side_length);
@@ -111,7 +111,7 @@ int main(void)
     for (int i = 0; i < num_rots; i++) {
         points[i] = malloc(sizeof(Point) * num_pts);
         if (points[i] == NULL) {
-            for (int j = 0; j < i; j++) {
+            for (int j = 0; j <= i; j++) {
                 free(points[j]);
                 free(points);
                 perror("Failed allocating points array member");
@@ -181,6 +181,10 @@ int main(void)
         int final_2026_j = rot_2026_j + shift_j;
         printf("2026: (%d, %d)\n", final_2026_i, final_2026_j);
     }
+    for (int i = 0; i < num_rots; i++) {
+        free(points[i]);
+    } free(points);
+    free(correct_points);
     
     queue_free(q);
     free_grid(light_grid, side_length);

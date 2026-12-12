@@ -138,7 +138,7 @@ static void init_lights_array(Light *lights, size_t num_lights)
 
 static void set_lights_array(Light *lights, size_t **lines, size_t num_lights)
 {
-    for (size_t i = 0; i < line_count; i++) {
+    for (size_t i = 0; i < num_lights; i++) {
         size_t r = lines[i][1];
         lights[r].alive = true;
         for (size_t j = 2; j <= lines[i][0]; j++) {
@@ -237,27 +237,6 @@ static void print_lights(Light *lights, size_t num_lights)
     }
 }
 
-static size_t find_num_lights(Light *lights, size_t max_lights)
-{
-    size_t num_lights = 0;
-    for (size_t i = 1; i <= max_lights; i++) {
-        if (lights[i].alive) {
-            num_lights++;
-        }
-    }
-    return num_lights;
-}
-
-// call on a node when killing it, so that its neighbors
-// get their count updated.
-static void update_nbrs(Light *lights, size_t light)
-{
-    for (size_t n = 0; n < lights[light].num_nbrs; n++) {
-        size_t neighbor = lights[light].nbrs[n];
-        lights[neighbor].alive_nbrs--;
-    }
-}
-
 static size_t abs_diff(size_t a, size_t b)
 {
     return (a > b) ? (a - b) : (b - a);
@@ -282,16 +261,6 @@ static void apply_transform(int i, int j, int t, int max_idx, int *out_i, int *o
 
     *out_i = ni;
     *out_j = nj;
-}
-static bool check_orientation(int i1, int i2, int i3, int j1, int j2, int j3)
-{
-    return 
-       (i2 - i2 == -18 &&
-        j2 - j1 == 29  &&
-        i3 - i1 == 9   &&
-        j3 - j1 == 5   &&
-        i3 - i2 == 27  &&
-        j3 - j2 == -24);
 }
 
 static bool check_manhattan(size_t i1, size_t i2, size_t j1, size_t j2)
