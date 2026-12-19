@@ -21,14 +21,14 @@ typedef struct hash_map {
     struct hash_map_entry *__heads[NUM_BUCKET];
     struct hash_map_entry *__tails[NUM_BUCKET];
 
-    bool (*get)(struct hash_map *restrict self,
-                const char *restrict key, 
-                ssize_t *restrict retr_val);
-    bool (*add)(struct hash_map *restrict self,
-                const char *restrict key,
-                ssize_t value);
-    void (*print)(struct hash_map *self);
-    void (*free)(struct hash_map *self);
+    // bool (*get)(struct hash_map *restrict self,
+    //             const char *restrict key, 
+    //             ssize_t *restrict retr_val);
+    // bool (*add)(struct hash_map *restrict self,
+    //             const char *restrict key,
+    //             ssize_t value);
+    // void (*print)(struct hash_map *self);
+    // void (*free)(struct hash_map *self);
 } HashMap;
 
 static ssize_t get_bucket(const char *str, ssize_t buckets)
@@ -49,7 +49,7 @@ static ssize_t get_bucket(const char *str, ssize_t buckets)
 }
 
 // Searches the Hash Map for a value based on a key. 
-static struct hash_map_entry *__hash_map_find(
+static struct hash_map_entry *hash_map_find(
         const struct hash_map *restrict self, 
         const char *restrict key, 
         ssize_t bucket)
@@ -72,13 +72,13 @@ Retrieves the value associated with a certain key and assigns the parameter
 `retr_val` to this value. Returns `false` if the key is not found. If the
 key is found and the `retr_val` parameter is modified, returns true.
 */
-static bool __hash_map_get(
+static bool hash_map_get(
         struct hash_map *restrict self, 
         const char *restrict key, 
         ssize_t *restrict retr_val)
 {
     ssize_t bucket = get_bucket(key, self->__buckets);
-    struct hash_map_entry *retr = __hash_map_find(self, key, bucket);
+    struct hash_map_entry *retr = hash_map_find(self, key, bucket);
     if (retr == NULL) {
         return false;
     }
@@ -91,7 +91,7 @@ Inserts a new key value pair into the `HashMap`. If the key already exists,
 the value will be modified. Returns false if an error occurs when attempting
 to allocate memory for the new entry.
 */
-static bool __hash_map_put(
+static bool hash_map_add(
         struct hash_map *restrict self,
         const char *restrict key,
         ssize_t value)
@@ -105,7 +105,7 @@ static bool __hash_map_put(
     char *new_key;
 
     bucket = get_bucket(key, self->__buckets);
-    old = __hash_map_find(self, key, bucket);
+    old = hash_map_find(self, key, bucket);
     if (old != NULL) {
         old->value = value;
         return true;
@@ -141,7 +141,7 @@ static bool __hash_map_put(
     return true;
 }
 
-static void __hash_map_print(struct hash_map *self)
+static void hash_map_print(struct hash_map *self)
 {
     struct hash_map_entry *curr;
 
@@ -154,7 +154,7 @@ static void __hash_map_print(struct hash_map *self)
     }
 }
 
-static void __hash_map_free(struct hash_map *self)
+static void hash_map_free(struct hash_map *self)
 {
     if (self == NULL) {
         return;
@@ -188,13 +188,12 @@ static struct hash_map *hash_map_new(void)
 
     p->__count = 0;
 
-    p->get = __hash_map_get;
-    p->add = __hash_map_put;
-    p->print = __hash_map_print;
-    p->free = __hash_map_free;
+    // p->get = __hash_map_get;
+    // p->add = __hash_map_put;
+    // p->print = __hash_map_print;
+    // p->free = __hash_map_free;
     
     return p;
 }
-
 
 #endif  /* __HASH_MAP_H */

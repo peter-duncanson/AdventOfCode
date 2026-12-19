@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-#define MAX_STACK_SIZE 10000
+#define STACK_SIZE 10000
 
 typedef ssize_t stack_item;
 
@@ -105,7 +105,7 @@ static void __stack_free(Stack *s)
 static Stack *stack_new(void)
 {
 
-    Stack *s = malloc(sizeof(*s) * MAX_STACK_SIZE);
+    Stack *s = malloc(sizeof(*s) * STACK_SIZE);
     if (s == NULL) {
         perror("allocation for new stack failed.");
         return NULL;

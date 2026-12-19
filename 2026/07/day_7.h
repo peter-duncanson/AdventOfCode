@@ -15,8 +15,8 @@ typedef enum {
 typedef struct location {
     char *id;
     char *data;
-    int x;
-    int y;
+    ssize_t x;
+    ssize_t y;
     LocStatus status;   // 0 = known    1 = midpoint     2 = offset
 } Location;
 
